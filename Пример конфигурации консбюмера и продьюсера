@@ -1,0 +1,204 @@
+@Configuration
+@Slf4j
+@RequiredArgsConstructor
+public class KafkaConsumerConfig {
+
+    @Value("${kafka.jks.file.pass}")
+    private Password jksFilePass;
+    @Value("${kafka.consumer.bootstrap-servers}")
+    private String bootstrapServers;
+    @Value("${kafka.consumer.group-id}")
+    private String groupId;
+    @Value("${kafka.consumer.security-protocol-type}")
+    private String securityProtocolType;
+    @Value("${kafka.consumer.jks-file-path}")
+    private String jksFilePath;
+    @Value("${kafka.consumer.tls-protocol-version}")
+    private String tlsProtocolVersion;
+    @Value("${kafka.consumer.concurrency}")
+    private Integer concurrency;
+    @Value("${kafka.consumer.auto-startup}")
+    private Boolean listenerEnable;
+    @Value("${kafka.consumer.auto.offset.reset}")
+    private String autoOffsetReset;
+    @Value("${kafka.consumer.client-id}")
+    private String clientId;
+
+    private final PodInfo podInfo;
+
+    @Bean
+    public ConsumerFactory<String, byte[]> kafkaConsumerFactory() {
+
+        Map<String, Object> props = getProperties();
+        log.info("Создание kafkaConsumer");
+
+        for (Map.Entry<String, Object> entry : props.entrySet()) {
+            log.info("{}={}", entry.getKey(), entry.getValue());
+        }
+
+        return new DefaultKafkaConsumerFactory<>(props);
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, byte[]> kafkaConsumerContainerFactory(ConsumerFactory<String, byte[]> kafkaConsumerFactory) {
+
+        ConcurrentKafkaListenerContainerFactory<String, byte[]> factory = new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(kafkaConsumerFactory);
+        factory.setConcurrency(concurrency);
+        factory.setAutoStartup(listenerEnable);
+        return factory;
+    }
+
+    private Map<String, Object> getProperties() {
+
+        Map<String, Object> props = new HashMap<>();
+
+        props.put(ProducerConfig.CLIENT_ID_CONFIG, clientId + " - " + podInfo.getPodName());
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, autoOffsetReset);
+
+        props.put(SECURITY_PROTOCOL_CONFIG, securityProtocolType);
+
+        props.put(SSL_KEYSTORE_LOCATION_CONFIG, jksFilePath);
+        props.put(SSL_KEYSTORE_PASSWORD_CONFIG, jksFilePass);
+        props.put(SSL_TRUSTSTORE_LOCATION_CONFIG, jksFilePath);
+        props.put(SSL_TRUSTSTORE_PASSWORD_CONFIG, jksFilePass);
+        props.put(SSL_KEY_PASSWORD_CONFIG, jksFilePass);
+        props.put(SSL_ENABLED_PROTOCOLS_CONFIG, tlsProtocolVersion);
+        props.put(SSL_ENDPOINT_IDENTIFICATION_ALGORITHM_CONFIG, StringUtils.EMPTY);
+
+        return props;
+    }
+}
+
+@Configuration
+@Slf4j
+@RequiredArgsConstructor
+public class KafkaProducerConfig {
+
+    @Value("${kafka.jks.file.pass}")
+    private Password jksFilePass;
+    @Value("${kafka.producer.bootstrap-servers}")
+    private String bootstrapServers;
+    @Value("${kafka.producer.security-protocol-type}")
+    private String securityProtocolType;
+    @Value("${kafka.producer.jks-file-path}")
+    private String jksFilePath;
+    @Value("${kafka.producer.tls-protocol-version}")
+    private String tlsProtocolVersion;
+    @Value("${kafka.producer.topic}")
+    private String topic;
+    @Value("${kafka.producer.acks}")
+    private String acks;
+    @Value("${kafka.producer.batch.size}")
+    private Integer batchSize;
+    @Value("${kafka.producer.linger.ms}")
+    private String producerLingerMs;
+    @Value("${kafka.producer.max.flight.requests.connection}")
+    private String maxFlightRequestsPerConnection;
+    @Value("${kafka.producer.compression.type:gzip}")
+    private String compressionType;
+    @Value("${kafka.producer.max.block.ms}")
+    private String maxBlockMs;
+    @Value("${kafka.producer.buffer.memory}")
+    private String bufferMemory;
+    @Value("${kafka.producer.retries}")
+    private String retries;
+    @Value("${kafka.producer.retry.backoff.ms}")
+    private String retryBackOffMs;
+    @Value("${kafka.producer.request.timeout.ms}")
+    private String requestTimeoutMs;
+    @Value("${kafka.producer.delivery.timeout.ms}")
+    private String deliveryTimeoutMs;
+    @Value("${kafka.producer.client-id}")
+    private String clientId;
+
+    private final PodInfo podInfo;
+
+    @Bean
+    public ProducerFactory<String, byte[]> kafkaProducerFactory() {
+
+        Map<String, Object> props = getProperties();
+        log.info("Создание KafkaProducer");
+
+        for (Map.Entry<String, Object> entry : props.entrySet()) {
+            log.info("{}={}", entry.getKey(), entry.getValue());
+        }
+
+        return new DefaultKafkaProducerFactory<>(props);
+    }
+
+    @Bean
+    public KafkaTemplate<String, byte[]> kafkaTemplate(ProducerFactory<String, byte[]> kafkaProducerFactory) {
+        return new KafkaTemplate<>(kafkaProducerFactory);
+    }
+
+    private Map<String, Object> getProperties() {
+
+        Map<String, Object> props = new HashMap<>();
+
+        props.put(ProducerConfig.CLIENT_ID_CONFIG, clientId + " - " + podInfo.getPodName());
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
+        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class);
+        props.put(ProducerConfig.COMPRESSION_TYPE_CONFIG, compressionType);
+        props.put(ProducerConfig.ACKS_CONFIG, acks);
+        props.put(ProducerConfig.BATCH_SIZE_CONFIG, batchSize);
+        props.put(ProducerConfig.LINGER_MS_CONFIG, producerLingerMs);
+        props.put(ProducerConfig.MAX_IN_FLIGHT_REQUESTS_PER_CONNECTION, maxFlightRequestsPerConnection);
+
+        props.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, maxBlockMs);
+        props.put(ProducerConfig.RETRIES_CONFIG, retries);
+        props.put(ProducerConfig.BUFFER_MEMORY_CONFIG, bufferMemory);
+        props.put(ProducerConfig.RETRY_BACKOFF_MS_CONFIG, retryBackOffMs);
+        props.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, requestTimeoutMs);
+        props.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, deliveryTimeoutMs);
+
+        props.put(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG, securityProtocolType);
+
+        props.put(SSL_KEYSTORE_LOCATION_CONFIG, jksFilePath);
+        props.put(SSL_KEYSTORE_PASSWORD_CONFIG, jksFilePass);
+        props.put(SSL_TRUSTSTORE_LOCATION_CONFIG, jksFilePath);
+        props.put(SSL_TRUSTSTORE_PASSWORD_CONFIG, jksFilePass);
+        props.put(SSL_KEY_PASSWORD_CONFIG, jksFilePass);
+        props.put(SSL_ENABLED_PROTOCOLS_CONFIG, tlsProtocolVersion);
+        props.put(SSL_ENDPOINT_IDENTIFICATION_ALGORITHM_CONFIG, StringUtils.EMPTY);
+
+        return props;
+    }
+}
+
+
+# Consumer
+kafka.consumer.client-id=${KAFKA_CONSUMER_CLIENT_ID: Kafka Consumer}
+kafka.consumer.bootstrap-servers=${KAFKA_CONSUMER__BOOTSTRAP_SERVERS}
+kafka.consumer.topic=${KAFKA_CONSUMER_TOPIC:_SETTLMENT. _EVENT}
+kafka.consumer..group-id=${KAFKA_CONSUMER_GROUP_ID:rman}
+kafka.consumer..security-protocol-type=${KAFKA_CONSUMER_SECURITY_PROTOCOL_TYPE:PLAINTEXT}
+kafka.consumer..jks-file-path=${KAFKA_JKS_FILE_PATH}
+kafka.consumer..tls-protocol-version=${KAFKA_CONSUMER__TLS_PROTOCOL_VERSION:TLSv1.2}
+kafka.consumer..auto-startup=${KAFKA_CONSUMER_AUTO_STARTUP:false}
+kafka.consumer..concurrency=${KAFKA_CONSUMER_CONCURRENCY:1}
+kafka.consumer..auto.offset.reset=${KAFKA_AUTO_OFFSET_RESET:latest}
+kafka.consumer..fetch.min.bytes=${KAFKA_FETCH_MIN_BYTES:1048576}
+kafka.consumer..max.pol.interval.ms=${KAFKA_MAX_POL_INTERVAL_MS:300000}
+# Producer
+kafka.producer..client-id=${KAFKA__PRODUCER_CLIENT_ID: Kafka Producer}
+kafka.producer..bootstrap-servers=${KAFKA_PRODUCER_BOOTSTRAP_SERVERS}
+kafka.producer..topic=${KAFKA_PRODUCER_TOPIC}
+kafka.producer..security-protocol-type=${KAFKA_PRODUCER_SECURITY_PROTOCOL_TYPE:PLAINTEXT}
+kafka.producer..jks-file-path=${KAFKA_JKS_FILE_PATH}
+kafka.producer..tls-protocol-version=${KAFKA_PRODUCER_TLS_PROTOCOL_VERSION:TLSv1.2}
+kafka.producer..acks=${KAFKA_PRODUCER__ACKS:all}
+kafka.producer..batch.size=${KAFKA_PRODUCER__BATCH_SIZE:65536}
+kafka.producer..linger.ms=${KAFKA_PRODUCER__LINGER_MS:10}
+kafka.producer..max.flight.requests.connection=${KAFKA_PRODUCER_MAX_FLIGHT_REQUESTS_CONNECTION:5}
+kafka.producer..max.block.ms=${KAFKA_PRODUCER_MAX_BLOCK_MS_CONFIG:60000}
+kafka.producer..buffer.memory=${KAFKA_PRODUCER_BUFFER_MEMORY_CONFIG:33554432}
+kafka.producer..retries=${KAFKA_PRODUCER_RETRIES_CONFIG:5}
+kafka.producer..retry.backoff.ms=${KAFKA_PRODUCER_RETRY_BACKOFF_MS_CONFIG:1000}
+kafka.producer..request.timeout.ms=${KAFKA_PRODUCER_REQUEST_TIMEOUT_MS_CONFIG:30000}
+kafka.producer..delivery.timeout.ms=${KAFKA_PRODUCER_DELIVERY_TIMEOUT_MS_CONFIG:180000}
