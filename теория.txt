@@ -18,11 +18,15 @@ final методы;
 exception/error (https://stackoverflow.com/questions/5813614/what-is-difference-between-errors-and-exceptions);
 effectively final в лямбдах почему;
 аннонимный класс/ что можно передать в лямбде;
-лямбда (https://struchkov.dev/blog/ru/lambda-expression-java/);
-плюcы и минусы рефлексии;
-где уместно использовать рефлексию;
-источники (пользуемся докой);
+лямбда (https://struchkov.dev/blog/ru/lambda-expression-java/ и https://habr.com/ru/companies/piter/articles/281026/?ysclid=mx60f9ommd953007570);
+анонимная функция vs лямбда выражение
+плюcы и минусы рефлексии(медленно - т.к невозможен инлайн метододов который делает JIT, доступ к приватным полям);
+что под капотом использует рефлексия в java (делегатор MethodAccessor для генерации байт-кода/походы в JNI в java 17 и ранее, прямой вызов через MethodHandle java 18+)
+где уместно использовать рефлексию (фреймворки и библиотеки);
+почему нативные вызовы через Java JNI медленные (https://stackoverflow.com/questions/7699020/what-makes-jni-calls-slow)
+какие источники используем (пользуемся докой);
 intern string;
+для чего нужен StringBuilder и в чем отоличие от String;
 виды GC java (https://habr.com/ru/articles/269621/);
 s0 и s1 зачем разделили на два;
 почему лучше использовать обертки;
@@ -44,12 +48,14 @@ sleep vs yield;
 sealed class;
 fast fail / safe fail (https://www.baeldung.com/java-fail-safe-vs-fail-fast-iterator);
 жизненный цикл потока java;
-виртуальный потоки ( https://habr.com/ru/companies/naumen/articles/953262/?ysclid=mv0sitzuvg650465891 )
+виртуальный потоки ( https://habr.com/ru/companies/naumen/articles/953262/?ysclid=mv0sitzuvg650465891 );
 stream способы создания;
 stateful stateless в стримах;
 sptliterator в strams();
 mutable и immutable объекты java;
 статическая и динамическая связывание;
+что представляет из себя монитор;
+как устроен executor;
 Executor/ExecutorService/ScheduledExecutorService/Executors виды пулов (https://www.baeldung.com/thread-pool-java-and-guava);
 для чего нужен JIT-компилятор, в чем отличие от JVM (https://habr.com/ru/articles/536288/);
 зачем hashcode() если есть equals();
@@ -65,6 +71,7 @@ HashMap (https://habr.com/ru/articles/421179/);
 Виды ссылок java (https://habr.com/ru/articles/169883/);
 serialVersionId;
 runnable vs callable (https://habr.com/ru/companies/simbirsoft/articles/812097/);
+какие есть имплементации у интерфейса Future;
 callable vs future;
 completableFuture(https://sysout.ru/completablefuture/);
 когда использовать checked и unchecked exceptions;
@@ -82,6 +89,8 @@ UUID почему используем (https://habr.com/ru/articles/760272/);
 Java Memory Model (https://habr.com/ru/articles/685518/);
 Phaser,Semaphore,CountDownLatch,ReentrantLock что делают?; ( https://habr.com/ru/articles/277669/ ) 
 wait, notify;
+shutDown vs shutDownNow;
+из чего состоит ThreadPool;
 concurrentCollections (https://docs.oracle.com/javase/tutorial/essential/concurrency/collections.html);
 В чем особенность работы ForkJoinPool
 Методы shutdown и shutdownNow?
@@ -104,6 +113,7 @@ concat/formatted/StringBuilder/+ (https://habr.com/ru/articles/1031336/)
 @Retryable при эксепшене завершает ли основной поток;
 как тестировать @Retryable;
 self inject;
+Понятие java bean, какие ограничения накладывает java bean на класс? (в каком случае можно назвать класс java bean);
 @Controller vs @Service vs @Component vs @Respoitory;
 @Import vs @ComponentScan;
 задачки на transactional;
@@ -135,12 +145,15 @@ cross-cutting-concerns (https://stackoverflow.com/questions/23700540/cross-cutti
 какие аннтотации есть в hibernate (@Version, @EntityGraph, @BatchSize, @MappedSuperclass, @Inheritance, @DiscriminatorColumn);
 transactionalTemplate;
 @FrameWorkEndpoint;
-MessageFormat(https://stackoverflow.com/questions/63719078/is-there-an-alternate-to-java-lang-string-format-in-java-to-use-generic-placeh)
- N+1 и способы решения
-Как работают стартеры в java
+MessageFormat(https://stackoverflow.com/questions/63719078/is-there-an-alternate-to-java-lang-string-format-in-java-to-use-generic-placeh);
+N+1 и способы решения;
+Как работают стартеры в java;
 Если выброситься исключение которое пойдет по стеку вызовов, то упадет ли Spring приложение?
+Чем JPA отличается от Hibernate;
+ORM: обозначить недостатки данного подхода/ сложности;
 
 -------БД-----------
+IN vs NOT IN в SQL ( https://habr.com/ru/articles/937964/ )
 блокировки (https://postgrespro.ru/docs/postgrespro/10/explicit-locking);
 порядок выполнения sql запросов;
 уровни изоляции транзакций (https://struchkov.dev/blog/ru/transactional-isolation-levels/);
