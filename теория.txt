@@ -358,20 +358,3 @@ Fibonachi https://leetcode.com/problems/fibonacci-number/submissions/2065701776/
 Count Primes https://leetcode.com/problems/count-primes/submissions/2066021521/
 Remove Repeated Elements from ArrayList https://stackoverflow.com/questions/203984/how-do-i-remove-repeated-elements-from-arraylist
 Merge Two Sorter Lists https://leetcode.com/problems/merge-two-sorted-lists/submissions/2068606781/
-
---- Заметки ---
-1) В spring существует, как минимум, 3 механизма валидации:
-1. Валидация данных запроса: применяются по умолчанию на все хендлеры эндпоинтов (методы контроллера). Выбрасывается `MethodArgumentNotValidException extends BindException`
-2. Валидация spring: применяется, когда `@Validated` аннотация размещается на уровне класса/метода. Выбрасывается `ConstraintViolationException`
-3. Валидация метода: применяется, когда какие-либо `@Constraint` аннотации размещаются в параметрах метода. Выбрасывается `HandlerMethodValidationException`
-
-https://github.com/spring-projects/spring-framework/issues/31775#issuecomment-1856654770
-
-Тк в методе, который пятисотит используется кастомная аннотация `@MongoDbId`, которая под капотом содержит `@Constraint(validatedBy = MongoDbIdValidator.class)`, то применяется валидация метода '2', а данная ошибка не обработана.
-
-Пример 3х кейсов валидации:
-1. Валидация данных
-2. `testClass` помечен аннотацией `@Validated`
-3. аннотация `@Min` под капотом содержит `@Constraint`
-
-
