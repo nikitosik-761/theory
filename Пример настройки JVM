@@ -1,0 +1,16 @@
+Настройки JVM:
+-XX:+UseContainerSupport
+-Xms2800m
+-Xmx2800m
+-Xss1m
+-XX:MaxMetaspaceSize=512m
+-XX:CompressedClassSpaceSize=170m
+-XX:ReservedCodeCacheSize=240m
+-XX:MaxDirectMemorySize=64m
+-XX:+AlwaysPreTouch
+-XX:+AlwaysActAsServerClassMachine
+-XX:+UseG1GC
+-XX:MaxGCPauseMillis=200
+-XX:InitiatingHeapOccupancyPercent=45
+-XX:G1HeapRegionSize=4m
+-XX:+ExitOnOutOfMemoryError 
